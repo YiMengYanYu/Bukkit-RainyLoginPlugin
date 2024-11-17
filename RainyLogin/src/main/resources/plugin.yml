@@ -58,6 +58,7 @@ commands:
   login:
     description: /login <登录密码>
     usage: /login <password>
+    aliases: ["l"]
     permission: rainyLogin.login
     permission-message: 你没有权限执行此命令
   register:

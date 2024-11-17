@@ -3,8 +3,11 @@
 whitelist:
   #白名单总开关 添加白名单命令 /bai add
   whitelistCheckSwitch: false
+# 是否把玩家传送到上次离线的位置
+offlineLocations: true
 
 ipLogin:
   #IP登录总开关(内网穿透的服务器开了无效)
   ipLoginCheckSwitch: false
+
 

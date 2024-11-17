@@ -25,6 +25,11 @@ public class LoginConfigUtil {
     public static boolean ipLoginCheckSwitch;
 
     /**
+     * 是否启用离线位置
+     */
+    public static boolean isOfflineLocations;
+
+    /**
      * WebSocket配置
      */
     public static boolean webSocketCheckSwitch;
@@ -55,7 +60,8 @@ public class LoginConfigUtil {
         //ip登录配置
         LoginConfigUtil.ipLoginCheckSwitch = config.getBoolean("ipLogin.ipLoginCheckSwitch");
 
-
+        //是否把玩家tp到上次离线位置
+        LoginConfigUtil.isOfflineLocations = config.getBoolean("offlineLocations");
 
     }
 

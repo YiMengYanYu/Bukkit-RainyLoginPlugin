@@ -75,7 +75,7 @@ public class CancellationEventsHandler implements Listener {
      */
     @EventHandler
     public void onPlayerCommand(PlayerCommandPreprocessEvent event) {
-        if (!stringContainsAny(event.getMessage(), new String[]{"/login", "/reg"})) {
+        if (!stringContainsAny(event.getMessage(), new String[]{"/l", "/reg"})) {
             handleEvents(event);
         }
     }
