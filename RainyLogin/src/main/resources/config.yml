@@ -1,0 +1,149 @@
+# ============================================================
+# RainyLogin 主配置
+# 提示：
+#   - 所有时间单位均已在键名中注明；修改后使用 /rainylogin reload 热重载。
+#   - 缺失的配置项会自动使用插件内置默认值，不需要手动补全。
+#   - 使用 UTF-8 编码保存本文件。
+# ============================================================
+
+auth:
+  # 是否允许新玩家注册
+  allow-registration: true
+  # 是否允许玩家使用 /logout 主动注销
+  allow-logout: true
+  # 未登录最大等待时间（秒）；超时将被移出服务器
+  login-timeout-seconds: 60
+  # 是否隐藏原版“玩家加入了游戏”的广播
+  hide-join-message: false
+
+protection:
+  # 以下保护开关相互独立，可按服务器需要分别关闭
+  prevent-movement: true
+  prevent-jump: true
+  prevent-block-break: true
+  prevent-block-place: true
+  prevent-container-open: true
+  prevent-inventory-click: true
+  prevent-crafting: true
+  prevent-item-use: true
+  prevent-item-drop: true
+  prevent-item-pickup: true
+  prevent-attack: true
+  prevent-damage: true
+  prevent-entity-interaction: true
+  prevent-chat: true
+
+  # 是否启用登录前命令白名单
+  enforce-command-whitelist: true
+  # 拥有该权限的玩家可在未登录时绕过命令白名单；留空表示不启用例外
+  command-bypass-permission: "rainylogin.protection.command-bypass"
+  # 允许的命令；匹配时会自动展开插件命令的全部别名并统一小写处理
+  command-whitelist:
+    - login
+    - l
+    - register
+    - reg
+
+  # 玩家进入但未登录时传送到主世界出生点（事件驱动，无轮询）
+  teleport-to-spawn: true
+  # 登录成功后恢复上次退出位置；关闭后玩家留在出生点
+  restore-last-location: true
+  # 未登录期间是否无敌；登录成功后自动恢复
+  invulnerable: true
+  # 未登录时定期在聊天栏提醒
+  reminder:
+    enabled: true
+    interval-seconds: 15
+
+captcha:
+  # 首次注册是否需要地图验证码（防假人/批量脚本注册，默认开启）
+  enabled: true
+  # 验证码长度（4-7）；默认 5 位，字符集去掉了易混淆的 I/L/O/0/1
+  length: 5
+  # 验证码有效期（秒）；过期后再次提交注册会自动刷新地图
+  expire-seconds: 60
+  # 每个验证码允许输错的次数；用完后自动刷新
+  max-attempts: 3
+  # 两次验证码校验的最小间隔（毫秒），用于限制脚本高频尝试
+  cooldown-millis: 600
+
+privacy:
+  # 已注册但尚未登录的玩家，背包界面与手持物品在客户端显示为空。
+  # 实现方式：只向该玩家客户端发送“空背包数据包”，从不修改服务端真实背包/装备/存档；
+  # 登录成功后重新把真实背包数据同步给客户端，因此不会吞物品，也不会因断电丢数据。
+  # 默认开启；若未来服务端映射不兼容，插件会按 fail-closed 断开受影响玩家并提示管理员。
+  hide-inventory-until-login: true
+
+session:
+  # 会话自动登录：默认关闭，主打开箱即用的安全默认值。
+  # 开启后依据“服务端内存中的随机会话令牌 + UUID + 有效期 + 可选 IP 绑定”免密重进，
+  # 并不是单纯按 IP 判断；服务器重启后内存令牌清空，旧会话全部失效。
+  # 内网穿透/反向代理后，所有连接可能都显示为 127.0.0.1，此时 bind-ip 无法区分玩家，
+  # 建议保持关闭，或先让代理插件/转发层传递真实玩家 IP 再评估是否开启。
+  enabled: false
+  # 会话有效期（分钟），每次成功恢复会滑动续期并轮换令牌
+  lifetime-minutes: 30
+  # 会话是否绑定 IP；IP 变化会要求重新输入密码（内网穿透下通常都是 127.0.0.1，绑定会失效）
+  bind-ip: true
+  # 是否允许同一账号保留多个会话；false 时新登录会撤销旧会话
+  allow-concurrent-login: false
+  # 主动注销时是否清除当前账号全部会话
+  logout-clears-session: true
+  # 过期会话清理间隔（分钟）
+  cleanup-interval-minutes: 10
+
+ip-login:
+  # 是否启用“同 IP 自动登录”。默认关闭；开启后应了解同 IP 共享网络的风险
+  enabled: false
+  # 是否允许同一 IP 自动登录多个账号
+  allow-multiple-accounts: true
+  # IP 变化后是否必须重新输入密码。设为 false 会退化为仅凭 UUID 免密登录，风险较高
+  require-reverify-on-ip-change: true
+  # 是否记录最近成功登录 IP；关闭时无法使用 IP 自动登录
+  record-last-ip: true
+
+whitelist:
+  # 独立账号白名单总开关；管理命令：/rainylogin whitelist add|remove|list
+  enabled: false
+
+failure:
+  # 连续登录失败多少次后临时限制登录
+  max-failures: 5
+  # 两次登录提交之间的最小间隔（毫秒），用于防止短时间重复提交
+  attempt-cooldown-millis: 800
+  # 一次登录失败后的额外冷却时间（秒）
+  failure-cooldown-seconds: 3
+  # 达到最大失败次数后的临时限制时长（秒）
+  lockout-seconds: 300
+  # 失败计数在多长时间无新失败后自动恢复（秒）
+  failure-expiry-seconds: 600
+
+security:
+  # PBKDF2-HMAC-SHA256 迭代次数；新密码使用该参数，旧哈希仍按自身记录的次数验证
+  hash-iterations: 600000
+  # 是否在玩家进入前校验名称
+  validate-player-names: true
+  # 玩家名称正则；如使用基岩版互通前缀可自行调整或关闭校验
+  player-name-pattern: '^[A-Za-z0-9_]{2,16}$'
+
+logging:
+  # 调试模式会输出更详细的登录失败与异常堆栈，不会输出密码或完整哈希
+  debug: false
+  # 敏感管理操作同时写入 plugins/RainyLogin/logs/audit.log
+  audit-file: true
+
+backup:
+  # 是否自动备份 SQLite 数据库（MySQL/MariaDB 模式会跳过文件备份）
+  enabled: true
+  # 自动备份间隔（分钟）
+  interval-minutes: 360
+  # 最多保留的备份文件数量，超出后删除最旧文件
+  max-backups: 10
+  # 插件关闭前是否再创建一次备份
+  backup-on-shutdown: true
+  # 备份保存目录；相对路径基于插件数据目录，也可填写绝对路径
+  folder: backups
+
+performance:
+  # 数据库/哈希异步线程数；同一玩家的任务始终按顺序执行
+  async-threads: 2

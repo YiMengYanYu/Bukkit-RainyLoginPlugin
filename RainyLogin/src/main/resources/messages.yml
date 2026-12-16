@@ -1,0 +1,144 @@
+# ============================================================
+# RainyLogin 消息配置
+# 使用 & 颜色代码（如 &c、&a、&e）与占位符（如 {player}、{seconds}）。
+# 可自由修改任意文本；删除某项时会自动回退到插件内置中文文本。
+# ============================================================
+prefix: "&6[&eRainyLogin&6] &r"
+
+error:
+  player-only: "&c该命令只能由玩家执行。"
+  not-ready: "&c登录系统尚未就绪，请稍后重试。"
+  storage: "&c数据存储出现异常，请联系管理员查看控制台。"
+  inventory-privacy-unavailable: "&c服务器暂时无法安全隐藏背包数据，已断开连接以保护账号物品，请联系管理员。"
+  no-permission: "&c你没有权限执行此操作。"
+
+command:
+  usage:
+    login: "&e用法：/login <密码>"
+    register: "&e用法：/register <密码> <确认密码> [验证码（首次注册必填）]"
+    logout: "&e用法：/logout"
+    changepassword: "&e用法：/changepassword <旧密码> <新密码> <确认新密码>"
+
+login:
+  success: "&a登录成功，欢迎回来，&e{player}&a！"
+  password-wrong: "&c密码错误，还可以尝试 &e{attempts} &c次。"
+  cooldown: "&e操作过于频繁，请在 &c{seconds} &e秒后重试。"
+  locked: "&c登录失败次数过多，请在 &e{seconds} &c秒后重试。"
+  locked-lifted: "&a登录限制已解除，请重新登录。"
+  already-logged: "&e你已经登录，无需重复登录。"
+  need-register: "&e该账号尚未注册，请先使用 /register <密码> <确认密码> 注册。"
+  processing: "&e正在验证，请稍候……"
+  account-unavailable: "&c账号数据尚未加载完成，请稍后重试。"
+  must-change: "&e你的密码已被管理员重置，请尽快使用 /changepassword 修改密码。"
+  prompt: "&e请使用 &a/login <密码> &e登录。"
+  auto-session: "&a已通过有效会话自动登录。"
+  auto-ip: "&a已通过已绑定的登录 IP 自动登录。"
+  name-invalid: "&c你的玩家名称不符合服务器要求，请修改后重试。"
+
+register:
+  prompt: "&e该账号尚未注册，请使用 &a/register <密码> <确认密码> &e注册。"
+  prompt-captcha: "&e该账号尚未注册，请查看你手上的验证码地图，然后输入 &a/register <密码> <确认密码> <验证码>&e。"
+  captcha-required: "&e首次注册需要填写验证码，请查看手上的地图：&a/register <密码> <确认密码> <验证码>"
+  captcha-wrong: "&c验证码错误，还可以尝试 &e{attempts} &c次。"
+  captcha-expired: "&e验证码已过期，已为你刷新验证码，请查看手上的新地图。"
+  captcha-exhausted: "&c验证码错误次数过多，已为你刷新验证码，请查看手上的新地图。"
+  success: "&a注册成功，已自动为你登录，欢迎来到服务器！"
+  disabled: "&c服务器当前已关闭注册功能。"
+  already-registered: "&e该账号已经注册，请直接登录。"
+  mismatch: "&c两次输入的密码不一致。"
+  processing: "&e正在完成注册，请稍候……"
+
+logout:
+  success: "&e你已安全注销，请重新登录。"
+  disabled: "&c服务器当前不允许主动注销。"
+  not-logged: "&e你当前尚未登录。"
+
+changepassword:
+  success: "&a密码修改成功，请妥善保管新密码。"
+  old-wrong: "&c旧密码不正确，密码未修改。"
+  not-logged: "&e请先登录后再修改密码。"
+  processing: "&e正在修改密码，请稍候……"
+  same-as-old: "&c新密码不能与旧密码相同。"
+  mismatch: "&c两次输入的新密码不一致。"
+
+password:
+  too-short: "&c密码长度不能少于 &e{min} &c位，且不能超过 &e{max} &c位。"
+  too-long: "&c密码长度不能超过 &e{max} &c位。"
+  missing-digit: "&c密码必须包含至少一个数字。"
+  missing-letter: "&c密码必须包含至少一个字母。"
+  missing-uppercase: "&c密码必须包含至少一个大写字母。"
+  missing-lowercase: "&c密码必须包含至少一个小写字母。"
+  missing-special: "&c密码必须包含至少一个特殊字符。"
+  repeated-chars: "&c密码不能包含连续重复的字符。"
+  sequential: "&c密码不能包含 &e{length} &c位及以上简单连续字符（例如 1234、abcd）。"
+  banned: "&c该密码过于常见或已被禁用，请更换其他密码。"
+
+protection:
+  denied: "&c请先完成登录后再进行游戏。"
+  command-denied: "&c登录前只能使用登录/注册相关命令。"
+  timeout: "&c登录超时，你已被移出服务器。"
+  reminder: "&e请登录 &7(剩余 {seconds} 秒)"
+
+captcha:
+  locked: "&e请先完成地图验证码注册，验证期间暂时锁定物品栏与手持操作。"
+
+privacy:
+  inventory-locked: "&c登录前背包内容不可见，也无法操作物品栏；请先完成登录。"
+
+whitelist:
+  kick: "&c你尚未加入服务器账号白名单。"
+
+admin:
+  help: |-
+    &6===== RainyLogin 管理命令 =====
+    &e/rainylogin help &7- 显示此帮助
+    &e/rainylogin reload &7- 重载热配置
+    &e/rainylogin info &7- 查看运行状态
+    &e/rainylogin status [玩家] &7- 查看在线登录状态
+    &e/rainylogin player <玩家> &7- 查看账号详情
+    &e/rainylogin unregister <玩家> &7- 注销玩家账号
+    &e/rainylogin resetpassword <玩家> &7- 重置为临时密码
+    &e/rainylogin whitelist add|remove|list [玩家] &7- 管理白名单
+    &e/rainylogin backup &7- 立即创建数据库备份
+  info: |-
+    &6RainyLogin &e{version}
+    &7运行状态：&f{ready}
+    &7存储类型：&f{storage}
+    &7活跃会话：&f{sessions}
+    &7白名单数量：&f{whitelist}
+  status-self: "&7你的登录状态：&e{state}&7；连续失败：&e{failures}&7 次；剩余限制：&e{remaining}&7 秒。"
+  status-other: "&7玩家 &e{player}&7：状态 &e{state}&7；连续失败 &e{failures}&7 次；剩余限制 &e{remaining}&7 秒；{registered}"
+  status:
+    registered: "&a已注册"
+    unregistered: "&c未注册"
+  player-info: |-
+    &6===== 玩家账号：{player} =====
+    &7UUID：&f{uuid}
+    &7当前状态：&f{state}
+    &7注册时间：&f{registered_at}
+    &7最近登录：&f{last_login}
+    &7最近 IP：&f{last_ip}
+    &7登录次数：&f{login_count}
+    &7下次登录需改密：&f{must_change}
+    &7上次位置：&f{last_location}
+  player-not-found: "&c未找到该玩家或账号：&e{player}"
+  target-required: "&c请指定目标玩家。"
+  target-offline: "&c目标玩家不在线。"
+  unregister-success: "&a已注销玩家 &e{player} &a的账号，相关会话已清除。"
+  unregister-notify: "&c你的账号已被管理员注销，请重新注册。"
+  reset-success: "&a已重置玩家 &e{player} &a的密码。临时密码：&f{password}\n&7请通过安全渠道告知玩家，并提醒其登录后立即修改。"
+  reset-notify: "&c你的密码已被管理员重置，请使用临时密码重新登录后立即修改。"
+  reset-console: "&c为保护临时密码不进入控制台日志，resetpassword 只能在游戏内由管理员执行。"
+  reload-success: "&a配置重载完成。"
+  reload-failed: "&c配置重载失败，已保留旧配置：&f{error}"
+  backup-success: "&a备份创建成功：&f{file}"
+  backup-failed: "&c备份创建失败，请查看控制台日志。"
+  backup-unsupported: "&e当前数据库类型不支持 SQLite 文件备份，已跳过。"
+  whitelist-added: "&a已将 &e{player} &a加入账号白名单。"
+  whitelist-removed: "&e已将 &e{player} &e移出账号白名单。"
+  whitelist-not-found: "&c白名单中不存在玩家：&e{player}"
+  whitelist-usage: "&e用法：/rainylogin whitelist add <玩家> | remove <玩家> | list"
+  whitelist-list-header: "&6白名单列表（共 {count} 人）："
+  whitelist-list-entry: "&7- &f{player} &8(由 {added_by} 添加于 {added_at})"
+  whitelist-list-empty: "&7白名单当前为空。"
+  unknown-subcommand: "&c未知的子命令，请使用 /rainylogin help 查看帮助。"

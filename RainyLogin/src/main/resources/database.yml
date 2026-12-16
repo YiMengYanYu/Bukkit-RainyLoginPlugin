@@ -1,0 +1,31 @@
+# ============================================================
+# RainyLogin 数据库配置
+# 修改本文件后需要重启服务器；/rainylogin reload 只会提示而不会切换连接。
+# 请勿把真实数据库密码提交到版本库或发送到日志。
+# ============================================================
+
+# 数据库类型：sqlite 或 mysql（mariadb 使用 mysql 兼容模式）
+type: sqlite
+
+sqlite:
+  # SQLite 数据库文件，相对于 plugins/RainyLogin/；目录会自动创建
+  file: playerdata/rainylogin.db
+
+mysql:
+  host: 127.0.0.1
+  port: 3306
+  database: rainylogin
+  username: rainylogin
+  # 支持环境变量占位符：${RAINYLGIN_MYSQL_PASSWORD:-默认值}
+  # 推荐写法：password: "${RAINYLGIN_MYSQL_PASSWORD:-}"
+  password: ""
+  # 是否启用 SSL/TLS；关闭时会允许 MySQL 8 的本地公钥检索
+  use-ssl: false
+  # 最大连接数；SQLite 模式固定为 1
+  maximum-pool-size: 8
+
+# 获取连接/登录的超时时间（毫秒）
+connection-timeout-millis: 5000
+
+# 表名前缀，仅允许字母、数字、下划线，最长 12 个字符
+table-prefix: rainylogin_
