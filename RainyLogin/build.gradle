@@ -1,99 +1,106 @@
-/*
- * 此Gradle构建脚本由Gradle的'init'任务自动生成，用于配置一个Java库项目及其发布至Maven仓库的设置。
- */
-
 plugins {
-    // 应用'java-library'插件，以支持Java库项目的构建与管理
-    id 'java-library'
-
-    // 引入'maven-publish'插件，以便将项目发布到Maven仓库
-    id 'maven-publish'
-    //shadow插件
-    id 'com.github.johnrengelman.shadow' version '7.1.2'
+    id 'java'
+    id 'com.gradleup.shadow' version '8.3.0'
 }
 
-// 配置依赖仓库地址
-repositories {
-    // 包含本地Maven仓库，便于使用本地已安装的依赖
-    mavenLocal()
+group = 'com.rainy'
+version = '2.0.0'
+description = 'RainyLogin - 轻量、安全、独立的 Minecraft 登录插件'
 
-    // 添加SpigotMC的快照仓库，用于获取Spigot插件开发相关的依赖
-    maven {
-        url = uri('https://hub.spigotmc.org/nexus/content/repositories/snapshots/')
-    }
+def apiFlavor = (findProperty('apiFlavor') ?: 'spigot').toString().toLowerCase()
+def usePaper = apiFlavor == 'paper'
+def usePurpur = apiFlavor == 'purpur'
+def compileRelease = (findProperty('compileRelease') ?: '17').toString().toInteger()
 
-    // Sonatype的公共仓库群组，提供广泛的开源库依赖
-    maven {
-        url = uri('https://oss.sonatype.org/content/groups/public/')
-    }
-
-    // Sonatype的快照版本仓库，用于获取依赖的快照版本
-    maven {
-        url = uri('https://oss.sonatype.org/content/repositories/snapshots/')
-    }
-
-    // 中央Maven仓库，包含大部分公有依赖
-    maven {
-        url = uri('https://repo.maven.apache.org/maven2/')
-    }
-}
-
-// 定义项目依赖
 dependencies {
+    // 服务端在运行时提供，不打进插件 JAR
+    if (usePaper) {
+        compileOnly "io.papermc.paper:paper-api:${paperApiVersion}"
+    } else if (usePurpur) {
+        compileOnly "org.purpurmc.purpur:purpur-api:${purpurApiVersion}"
+    } else {
+        compileOnly "org.spigotmc:spigot-api:${spigotApiVersion}"
+    }
+    compileOnly libs.snakeyaml
 
+    // 数据库驱动会由 Shadow 打进最终 JAR，无需服主额外安装
+    implementation libs.sqlite.jdbc
+    implementation libs.mysql.connector
 
-    api libs.com.github.ben.manes.caffeine.caffeine
-    api libs.com.google.inject.guice
-    api project(":RainyCommon")
-
-
-    // 测试范围的依赖，仅用于编译和运行测试代码
-    testImplementation libs.junit.junit
-
-    // 编译时依赖，编译时需要但运行时不需要，不会被打包进最终的JAR
-    compileOnly libs.org.spigotmc.spigot.api
-    compileOnly libs.org.projectlombok.lombok
+    testImplementation libs.junit.jupiter
+    // MockBukkit 提供 Paper 1.20.6 API 作为测试运行时，用于端到端 Bukkit 事件/命令测试
+    testImplementation 'com.github.seeseemelk:MockBukkit-v1.20:3.88.1'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
-shadowJar {
-    archiveBaseName = 'RainyLogin'
-    archiveClassifier=''
-//    destinationDirectory = file('D:\\java\\server\\plugins')
-
+java {
+    sourceCompatibility = JavaVersion.toVersion(compileRelease)
+    targetCompatibility = JavaVersion.toVersion(compileRelease)
 }
 
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = compileRelease
+    options.compilerArgs += ['-Xlint:deprecation', '-Xlint:unchecked']
+}
 
-// 设置项目的基本信息
-group = 'com.rainy'          // 组织ID
-version = '1.2.2'           // 版本号
-description = 'RainyLogin登录插件' // 项目描述
-java.sourceCompatibility = JavaVersion.VERSION_11 // 指定Java源代码兼容版本为11
+tasks.withType(Javadoc).configureEach {
+    options.encoding = 'UTF-8'
+}
 
-// 配置Maven发布
-publishing {
-    publications {
-        // 创建一个名为'maven'的Maven publication，发布的内容来自Java组件
-        maven(MavenPublication) {
-            from(components.java)
+tasks.named('processResources') {
+    filesMatching('plugin.yml') {
+        expand(version: project.version)
+    }
+}
+
+tasks.named('jar') {
+    enabled = false
+}
+
+tasks.named('shadowJar') {
+    archiveBaseName.set('RainyLogin')
+    archiveClassifier.set('')
+    archiveVersion.set(project.version.toString())
+    mergeServiceFiles()
+    exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
+}
+
+tasks.named('assemble') {
+    dependsOn tasks.named('shadowJar')
+}
+
+// Windows 下项目路径包含中文时，Gradle Test Worker 的 @argfile 可能导致测试类加载失败。
+// 将测试运行时 classpath 同步到纯 ASCII 临时目录后再交给 Test Worker，避免路径编码问题。
+def stagedTestClasspath = new File(
+        findProperty('testClasspathRoot') ?: System.getProperty('java.io.tmpdir'),
+        'rainylogin-test-classpath-' + Integer.toHexString(rootProject.projectDir.absolutePath.hashCode()))
+
+tasks.register('prepareTestClasspath', Sync) {
+    dependsOn tasks.named('testClasses')
+    into(stagedTestClasspath)
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from(sourceSets.test.output)
+    from(sourceSets.main.output)
+    configurations.testRuntimeClasspath.files.each { entry ->
+        if (entry.isDirectory()) {
+            from(entry)
+        } else {
+            from(entry)
         }
     }
 }
 
-// 配置编译任务，确保源代码和文档使用UTF-8编码
-tasks.withType(JavaCompile) {
-    options.encoding = 'UTF-8'
-}
-
-// 配置Javadoc任务，同样使用UTF-8编码
-tasks.withType(Javadoc) {
-    options.encoding = 'UTF-8'
-}
-
-
-processResources() {
-
-
-    filesMatching('plugin.yml') {
-        expand(project.properties)
+tasks.named('test') {
+    dependsOn tasks.named('prepareTestClasspath')
+    classpath = files(stagedTestClasspath) + files(fileTree(stagedTestClasspath) {
+        include '*.jar'
+    })
+    scanForTestClasses = false
+    include '**/*Test.class'
+    useJUnitPlatform()
+    testLogging {
+        events 'passed', 'skipped', 'failed'
+        exceptionFormat = 'full'
     }
 }

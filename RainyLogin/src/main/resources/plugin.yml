@@ -1,83 +1,100 @@
-#项目名称
 name: RainyLogin
-#版本号
 version: '${version}'
-#启动类类名
-main: com.rainy.RainyLogin
-#游戏大版本
-api-version: 1.20
-#作者
+main: com.rainy.login.RainyLoginPlugin
+api-version: '1.20'
 authors: [ YiMeng ]
-#插件描述
-description: 忆梦登录插件
-#插件官网
-website: 
-#load 插件的加载方式
-# STARTUP在服务器加载世界前启动插件
-# POSTWORLD 在世界加载完后启动插件 这个是默认值
+description: 轻量、安全、独立的 Minecraft 登录验证插件
+website: https://github.com/YiMengYanYu/Bukkit-RainyLoginPlugin
 load: POSTWORLD
-#设置服务器依赖的插件，没有就不能运行,自己插件在他们加载之后再加载
-#depend:
-#  - xxx
-#  - xxx
 
-#设置服务器软依赖的插件，这里的插件不是必须的，脱离是可以运行的,自己插件在他们加载之后再加载
-softdepend:
-  - LuckPerms
-
-
-
-#自己的插件会在这个列表的插件之前被加载
-#loadbefore:
-#  - xxx
-#  - xxx
-
-#声明插件希望注册的权限
-permissions:
-  rainyLogin.*:
-    description: rainyLogin登录插件所有权限
-    default: op
-    children:
-      - rainyLogin.login
-      - rainyLogin.register
-      - rainyLogin.bai
-  rainyLogin.login:
-    description: 登录权限
-    default: true
-  rainyLogin.register:
-    description: 注册权限
-    default: true
-  rainyLogin.bai:
-    description: 白名单命令
-    default: op
-  rainylLogin.changepassword:
-    description: 修改密码权限
-    default: true
-#注册插件需要用到的指令
 commands:
   login:
-    description: /login <登录密码>
-    usage: /login <password>
-    permission: rainyLogin.login
-    permission-message: 你没有权限执行此命令
+    description: 登录账号
+    usage: /login <密码>
+    aliases: [ l ]
+    permission: rainylogin.login
+    permission-message: "&c你没有权限执行此命令。"
   register:
-    description: /register <密码> <第二次输入密码>
-    usage: /register <password> <password>
-    aliases: ["reg"]
-    permission: rainyLogin.register
-    permission-message: 你没有权限执行此命令
+    description: 注册账号（首次注册需要输入主手地图上的验证码）
+    usage: /register <密码> <确认密码> [验证码]
+    aliases: [ reg ]
+    permission: rainylogin.register
+    permission-message: "&c你没有权限执行此命令。"
+  logout:
+    description: 注销当前登录会话
+    usage: /logout
+    permission: rainylogin.logout
+    permission-message: "&c你没有权限执行此命令。"
   changepassword:
-    description: /changepassword <旧密码> <新密码>
-    usage: /changepassword <oldPassword> <newPassword>
-    permission: rainyLogin.changepassword
-    permission-message: 你没有权限执行此命令
-  bai:
-    description: 白名单命令
-    permission: rainyLogin.bai
-    permission-message: 你没有权限执行此命令
-  rws:
+    description: 修改账号密码
+    usage: /changepassword <旧密码> <新密码> <确认新密码>
+    aliases: [ changepw ]
+    permission: rainylogin.changepassword
+    permission-message: "&c你没有权限执行此命令。"
+  rainylogin:
+    description: RainyLogin 管理命令
+    usage: /rainylogin help
+    aliases: [ rl ]
 
-
-#修改日志的前缀
-perfix: RainyLogin
-# player_passwords.yml
+permissions:
+  rainylogin.*:
+    description: RainyLogin 全部权限
+    default: op
+    children:
+      rainylogin.login: true
+      rainylogin.register: true
+      rainylogin.logout: true
+      rainylogin.changepassword: true
+      rainylogin.admin: true
+      rainylogin.protection.command-bypass: true
+  rainylogin.login:
+    description: 允许使用 /login
+    default: true
+  rainylogin.register:
+    description: 允许使用 /register
+    default: true
+  rainylogin.logout:
+    description: 允许使用 /logout
+    default: true
+  rainylogin.changepassword:
+    description: 允许使用 /changepassword
+    default: true
+  rainylogin.protection.command-bypass:
+    description: 登录前绕过命令白名单（管理员例外）
+    default: op
+  rainylogin.admin:
+    description: 允许使用 /rainylogin 管理命令
+    default: op
+    children:
+      rainylogin.admin.reload: true
+      rainylogin.admin.info: true
+      rainylogin.admin.status: true
+      rainylogin.admin.player: true
+      rainylogin.admin.unregister: true
+      rainylogin.admin.resetpassword: true
+      rainylogin.admin.whitelist: true
+      rainylogin.admin.backup: true
+  rainylogin.admin.reload:
+    description: 重载 RainyLogin 热配置
+    default: op
+  rainylogin.admin.info:
+    description: 查看 RainyLogin 运行信息
+    default: op
+  rainylogin.admin.status:
+    description: 查看在线玩家登录状态
+    default: op
+  rainylogin.admin.player:
+    description: 查询玩家账号详情
+    default: op
+  rainylogin.admin.unregister:
+    description: 注销玩家账号
+    default: op
+  rainylogin.admin.resetpassword:
+    description: 重置玩家为临时密码
+    default: op
+  rainylogin.admin.whitelist:
+    description: 管理账号白名单
+    default: op
+  rainylogin.admin.backup:
+    description: 手动创建数据库备份
+    default: op
