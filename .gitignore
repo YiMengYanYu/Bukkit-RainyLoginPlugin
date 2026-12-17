@@ -119,3 +119,9 @@ run/
 plugins/
 
 /.gradle/
+
+# 仅本地保留，不提交到 Git
+/COMMUNITY.md
+/assets/logo/
+/scripts/generate_logo.py
+/scripts/smoke-test-server.ps1
