@@ -44,7 +44,7 @@ RainyLogin 是一款面向 Minecraft Java 版服务器的轻量、独立、安�
 说明：
 
 - 当前环境完成了 Paper 官方正式版 1.20.1、1.20.2、1.20.4、1.20.5、1.20.6、1.21、1.21.1、1.21.3、1.21.4、1.21.5、1.21.6、1.21.7、1.21.8、1.21.9、1.21.10、1.21.11、26.1.1、26.1.2、26.2、26.3、26.4 的逐版本真实服务端冒烟（共 21 个版本）。其中前 18 个版本用 headless 协议客户端完成“发放真实物品 → 退出 → 重进未登录客户端背包为空 → 登录后物品恢复 → 无 RainyLogin 警告”的完整验证；26.2/26.3/26.4 因上游 mineflayer/minecraft-data 尚未提供对应协议数据，额外完成真实服务端启动冒烟与 NMS 映射/空槽 AIR 同步探针验证。
-- Spigot 通过官方 API 编译验证；Purpur 与 Paper 共用 Bukkit 子集与映射机制，但本次环境访问 Purpur 下载源过慢，未完成 Purpur 实机启动验证。正式上线前建议按下方“多版本验证”在目标服务端再执行一次冒烟脚本。
+- Spigot 通过官方 API 编译验证；Purpur 与 Paper 共用 Bukkit 子集与映射机制，但本次环境访问 Purpur 下载源过慢，未完成 Purpur 实机启动验证。正式上线前建议在目标服务端再执行一次兼容性验证。
 - 插件 JAR 使用 `--release 17` 编译，1.20.1 服务端可直接运行；本仓库的单元/集成测试由 MockBukkit 3.88.1 驱动，测试 JVM 可使用 Java 17 或 21。
 
 ## 安装方法
@@ -265,21 +265,6 @@ RainyLogin/build/libs/RainyLogin-2.0.0.jar
 .\gradlew.bat :RainyLogin:compileJava --rerun-tasks
 ```
 
-### 真实服务端冒烟测试
-
-仓库提供 ASCII 兼容的 PowerShell 冒烟脚本（默认使用 RCON 在游戏控制台外验证，不依赖玩家客户端）：
-
-```powershell
-.\scripts\smoke-test-server.ps1 `
-  -ServerJar 'C:\path\to\paper-1.20.1.jar' `
-  -WorkDirectory 'C:\temp\rainylogin-smoke-1201' `
-  -JavaExecutable 'C:\path\to\jdk-21\bin\java.exe' `
-  -PluginJar '.\RainyLogin\build\libs\RainyLogin-2.0.0.jar' `
-  -SeedLegacy
-```
-
-脚本会复制 JAR、生成测试服务端配置与 EULA、启动服务端、通过 RCON 执行 `rainylogin info/help/reload/backup`、等待备份文件生成、校验旧数据迁移备份，并发送 `stop` 检查正常关闭。1.20.1 / 1.21.4 的冒烟脚本均预期输出 `SMOKE_TEST_OK`。
-
 ## 测试体系
 
 - **单元测试**：PBKDF2 正确性/随机盐/参数升级、密码策略所有规则、失败限制与自动恢复、认证状态机与 generation/操作令牌隔离、会话令牌随机性/摘要/轮换/过期/IP 绑定/并发策略/重启失效、命令别名/大小写/空白/命名空间白名单、命令参数数量、默认资源与消息键完整性、SQLite 账号/会话/白名单读写、旧数据迁移成功与损坏场景、验证码生成/一次性消费/错误次数/过期/冷却/自动刷新、验证码 31 字符点阵完整性与可读像素/确定性渲染、背包隐私客户端数据包调用/失败不回退修改真实背包。
@@ -337,7 +322,7 @@ A：这是强制的安全约束；调试模式也只额外输出失败次数/堆
 A：旧版的 `login-config.yml`、`password-policy-config.yml` 字段含义和新实现不同（例如旧版 IP 登录默认逻辑不同），自动映射容易造成安全误配；请参考新中文配置手动填写一次。旧账号/白名单/位置数据会自动迁移。
 
 **Q：Spigot 与 Paper 都能用吗？**  
-A：核心只使用 Bukkit API；登录前空背包为了不改真实背包，通过反射调用服务端自带的两种映射数据包类，不引入 ProtocolLib 等第三方插件。已通过 Spigot API 1.20.1/1.21.1 与 Paper API 1.21.4 编译检查；Paper 1.20.1–26.4 全部 21 个官方正式版本通过真实启动/命令/备份/迁移/关闭冒烟，其中 1.20.1–26.1.2 共 18 个版本完成 headless 客户端空背包与登录恢复验证，26.2–26.4 完成 NMS 映射探针验证。Spigot/Purpur 实机部署前建议用仓库冒烟脚本再验证一次。
+A：核心只使用 Bukkit API；登录前空背包为了不改真实背包，通过反射调用服务端自带的两种映射数据包类，不引入 ProtocolLib 等第三方插件。已通过 Spigot API 1.20.1/1.21.1 与 Paper API 1.21.4 编译检查；Paper 1.20.1–26.4 全部 21 个官方正式版本通过真实启动/命令/备份/迁移/关闭冒烟，其中 1.20.1–26.1.2 共 18 个版本完成 headless 客户端空背包与登录恢复验证，26.2–26.4 完成 NMS 映射探针验证。Spigot/Purpur 实机部署前建议在目标服务端再做一次兼容性验证。
 
 **Q：MySQL 模式怎么备份？**  
 A：自动/手动文件备份目前针对默认 SQLite（`VACUUM INTO`）。MySQL/MariaDB 模式会在日志与 `/rainylogin backup` 返回中提示跳过文件备份，请使用数据库自身的备份方案（例如 `mysqldump` 或云数据库快照）。
